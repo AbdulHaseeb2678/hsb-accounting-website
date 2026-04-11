@@ -51,7 +51,7 @@ export default function Navbar({ isScrolled, scrollToSection, displayLogo, onLog
           ))}
           
           <div className="flex items-center gap-4">
-            {user ? (
+            {user && (
               <div className="flex items-center gap-4">
                  <button 
                    onClick={() => onViewChange(currentView === 'dashboard' ? 'landing' : 'dashboard')}
@@ -75,15 +75,7 @@ export default function Navbar({ isScrolled, scrollToSection, displayLogo, onLog
                     </div>
                  </div>
               </div>
-            ) : (
-              <button 
-                onClick={onLoginClick}
-                className="group flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 
-                bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 hover:border-sky-300 hover:shadow-md"
-              >
-                <LogIn size={18} className="transition-transform group-hover:translate-x-0.5" /> 
-                <span>Login</span>
-              </button>
+            
             )}
 
             <button 
@@ -129,17 +121,7 @@ export default function Navbar({ isScrolled, scrollToSection, displayLogo, onLog
             </button>
           ))}
 
-          {!user && (
-            <button 
-              onClick={() => {
-                onLoginClick();
-                setIsMobileMenuOpen(false);
-              }}
-              className="text-left text-sky-600 font-bold py-2 flex items-center gap-2"
-            >
-              <LogIn size={18} /> Sign In / Sign Up
-            </button>
-          )}
+          
 
           {user && (
              <button 
