@@ -50,7 +50,7 @@ export default function ContactForm() {
                     <div className="flex flex-col sm:flex-row gap-6 mb-6">
                       <a href="mailto:contact@hsbaccounting.com" className="flex items-center gap-3 text-white hover:text-sky-400 transition-colors group">
                         <Mail size={20} className="text-sky-500 group-hover:animate-bounce" />
-                        <span>contact@hsbaccounting.com</span>
+                        <span>abdulhbwork@gmail.com</span>
                       </a>
                     </div>
                     
