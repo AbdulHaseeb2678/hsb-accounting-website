@@ -12,10 +12,10 @@ function page(sheetIndex, offset) {
   const end = Math.min(offset + pageSize, Math.max(12,count))
   const visible = (i, info) => !info?.[i]?.hidden
   const cols = []
-  for (let c=0;c<Math.min(columnLimit, Math.max(9,range.e.c+1));c++) {
+  for (let c=0;c<Math.min(columnLimit, Math.max(1,range.e.c+1));c++) {
     if (!visible(c,sheet['!cols'])) continue
     const spec = sheet['!cols']?.[c]
-    cols.push({ c, label: utils.encode_col(c), width: Math.max(50, Math.min(360, spec?.wpx || (c <= range.e.c ? 155 : 106))) })
+    cols.push({ c, label: utils.encode_col(c), width: Math.max(64, Math.min(820, spec?.wpx || 155)) })
   }
   const rows = []
   const spans = new Map()
@@ -43,6 +43,15 @@ function page(sheetIndex, offset) {
       const fill = /^[0-9a-f]{6}$/i.test(rgb) ? '#'+rgb : undefined
       cells.push({ address, c, value:display, formula:cell?.f ? '='+cell.f : '', number:cell?.t==='n',
         fill, colSpan:span?.colSpan, rowSpan:span?.rowSpan })
+    }
+    // Excel lets headings flow over blank neighbors. Span matching empty cells for display.
+    const first = cells[0]
+    if (first?.value && !first.number && !first.colSpan && !first.rowSpan &&
+        cells.length === cols.length && cells.length>1 && cells.slice(1).every(cell=>
+          !cell.value && !cell.formula && !cell.colSpan && !cell.rowSpan && cell.fill===first.fill)) {
+      first.colSpan = cells.length
+      first.heading = true
+      cells.splice(1)
     }
     rows.push({r,cells,height: Math.min(120,Math.max(30,sheet['!rows']?.[r]?.hpx || 0))})
   }

@@ -1,34 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, ArrowLeft, Search, FileSpreadsheet, Files, Image as Picture, Code2, Link, Check } from 'lucide-react'
-import { api, fetchFile } from '../utils/api'
-import { categories, formats, extension, isImage } from '../../shared/config'
-import Report from '../components/portfolio/Report'
+import { ArrowUpRight, ArrowLeft, Search, Link, Check } from 'lucide-react'
+import { api } from '../utils/api'
+import { categories } from '../../shared/config'
+import Cover from '../components/portfolio/Cover'
 import { examples } from '../components/portfolio/examples'
 import CaseStudy from '../components/portfolio/CaseStudy'
-
-function Cover({ item, art }) {
-  const [image, setImage] = useState('')
-  const file = item.files.find(isImage)
-  useEffect(() => {
-    if (!file) return
-    let url, live = true
-    fetchFile(item, file).then(blob => {
-      if (live) {
-        url = URL.createObjectURL(blob)
-        setImage(url)
-      }
-    }).catch(() => {})
-    return () => { live = false; if (url) URL.revokeObjectURL(url) }
-  }, [item, file])
-  const kind = formats[extension(item.files[0].name)]
-  const Icon = kind === 'Image' ? Picture : kind === 'HTML' ? Code2 : ['Workbook','Spreadsheet'].includes(kind) ? FileSpreadsheet : Files
-  return <div className={'cover art-'+art}>
-    {image ? <img src={image} alt="" onError={() => setImage('')}/> :
-      item.example ? <Report type={art}/> :
-      <div className="cover-type"><Icon size={48} strokeWidth={1.3}/><strong>{item.category}</strong><span>{kind} · HSB Accounting & Advisory</span></div>}
-    <span className="kind"><Icon size={14}/>{kind}</span>
-  </div>
-}
 
 function Gallery({ projects, error }) {
   const [filter,setFilter] = useState('All work')
@@ -51,8 +27,8 @@ function Gallery({ projects, error }) {
       </div>
       {!projects ? <p role="status" className="py-20">Loading projects…</p> :
         <><div className="section-caption"><h2>{projects.length ? 'Projects' : 'Illustrative examples'}</h2><span>{String(filtered.length).padStart(2,'0')}</span></div>
-          <div className="project-grid">{filtered.map((item,i) => <a className={'project ' + (item.featured ? 'featured' : '')} key={item.id} href={'/portfolio/'+item.id}>
-            <Cover item={item} art={item.art ?? i%3}/>
+          <div className="project-grid">{filtered.map((item) => <a className={'project ' + (item.featured ? 'featured' : '')} key={item.id} href={'/portfolio/'+item.id}>
+            <Cover item={item} art={item.art ?? 0}/>
             <div className="project-copy"><p className="eyebrow">{item.featured && 'Featured  /  '}{item.category}</p>
               <h2>{item.title}<ArrowUpRight size={24}/></h2><p>{item.summary}</p>
               <div className="tags">{item.tools.split(',').map(t=>t.trim()).filter(Boolean).slice(0,3).map((t,i)=><span key={i}>{t}</span>)}</div>

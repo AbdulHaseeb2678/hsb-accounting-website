@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
 import { Mail, ShieldCheck, Check } from 'lucide-react';
 
 export default function ContactForm() {
-  const [open, setOpen] = useState(false)
   return (
     <section id="contact" className="py-24 bg-white">
         <div className="container mx-auto px-6">
@@ -63,24 +61,13 @@ export default function ContactForm() {
                 </div>
               </div>
 
-              <div className="p-4 md:p-8 bg-white min-h-[380px] md:min-h-[520px] flex flex-col justify-center">
-                <div className="w-full h-full max-h-[600px] flex flex-col">
-                  <div className="flex-grow w-full relative">
-                    {!open ? <div className="h-full grid place-content-center px-6 text-center bg-sky-50 rounded-2xl">
-                      <h3 className="text-2xl font-bold">Find a time to talk</h3>
-                      <p className="my-5 text-slate-600">Choose a 30-minute slot with Abdul Haseeb. The calendar opens here using Calendly.</p>
-                      <button className="primary mx-auto" onClick={() => setOpen(true)}>Open calendar</button>
-                      <a className="mt-5 text-sm underline" href="https://calendly.com/abdulhbwork/30min" target="_blank" rel="noreferrer">Open in a new tab</a>
-                    </div> : <iframe
-                      src="https://calendly.com/abdulhbwork/30min?hide_landing_page_details=1"
-                      width="100%"
-                      height="100%"
-                      frameBorder="0"
-                      title="Select a Date & Time - Calendly"
-                      style={{ minHeight: '500px' }}
-                    ></iframe>}
-                  </div>
-                </div>
+              <div className="bg-white flex items-center min-w-0">
+                <iframe
+                  title="Choose a consultation date and time with Abdul Haseeb"
+                  src="https://calendly.com/abdulhbwork/30min?embed_domain=hsb-accounting-website.vercel.app&embed_type=Inline&hide_landing_page_details=1&hide_event_type_details=1&hide_gdpr_banner=1&primary_color=0865cd"
+                  className="w-full border-0 h-[660px] md:h-full md:min-h-[680px]"
+                  loading="eager"
+                />
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUp, Eye, File, Plus, UploadCloud, X } from 'lucide-reac
 import { accepted, categories, fileSize, isImage, validateFile } from '../../../shared/config'
 import { api, upload } from '../../utils/api'
 import CaseStudy from './CaseStudy'
+import CoverPicker from './CoverPicker'
 
 function Editor({ initial, close, saved }) {
   const [item, setItem] = useState(initial)
@@ -16,10 +17,15 @@ function Editor({ initial, close, saved }) {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [item,initial])
-  function change(key, value) {
-    setItem(current => ({ ...current, [key]: value }))
+  function update(patch) {
+    setItem(current => {
+      const next = {...current,...patch}
+      if (next.coverId && !next.files.some(f=>f.id===next.coverId)) next.coverId=null
+      return next
+    })
     setConfirmed(false)
   }
+  function change(key, value) { update({[key]:value}) }
   const add = files => {
     const incoming = Array.from(files)
     if (incoming.length + item.files.length > 10) return setError('A project can contain up to ten files.')
@@ -34,6 +40,7 @@ function Editor({ initial, close, saved }) {
     setBusy('Saving…')
     setError('')
     const files = [...item.files]
+    let cover = item.cover
     try {
       for (let i=0; i<files.length; i++) {
         if (files[i].local) {
@@ -42,8 +49,13 @@ function Editor({ initial, close, saved }) {
           files[i] = await upload('work', item.id, files[i].local, n => setBusy(message+' · '+n+'%'))
         }
       }
+      if (cover?.local) {
+        setBusy('Uploading display image…')
+        cover = await upload('work', item.id, cover.local, n=>setBusy('Uploading display image · '+n+'%'))
+      }
+      const coverId = files[item.files.findIndex(f=>f.id===item.coverId)]?.id || null
       setBusy('Saving project…')
-      await api('saveProject', { projectId:item.id, version:item.version, project:{ ...item, files, published }, confirmed })
+      await api('saveProject', { projectId:item.id, version:item.version, project:{ ...item, files, cover, coverId, published }, confirmed })
       saved(published ? 'Project published.' : 'Draft saved.')
     } catch (e) { setError(e.message) }
     finally { setBusy('') }
@@ -70,15 +82,16 @@ function Editor({ initial, close, saved }) {
           {field('outcome','Outcome',1500,'Explain what changed or what you learned.',4)}
         </div>
         <div className="space-y-5">
+          <CoverPicker item={item} update={update} busy={busy}/>
           <div className="panel">
             <h3 className="text-xl font-bold mb-3">Project files</h3>
             <label className="drop" onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault();if(!busy)add(e.dataTransfer.files)}}>
               <UploadCloud/><strong>Drop files or browse</strong><span>Excel, CSV, images, HTML, PDF, video and more</span><span>10 files · 25 MB each</span>
-              <input type="file" className="sr-only" accept={accepted} multiple onChange={e => {add(e.target.files); e.target.value=''}}/>
+              <input type="file" aria-label="Project files" className="sr-only" accept={accepted} multiple onChange={e => {add(e.target.files); e.target.value=''}}/>
             </label>
-            <p className="text-sm text-slate-500 mt-4">Move a file to the top to open it first. Your first image is the cover. Multiple images appear together in a gallery.</p>
+            <p className="text-sm text-slate-500 mt-4">Move a file to the top to open it first. Multiple images appear together in a gallery.</p>
             {item.files.map((f,i) => <div className="file-entry" key={f.id}>
-              <File size={18}/><div className="min-w-0 flex-1"><strong className="block truncate">{f.name}</strong><small>{fileSize(f.size)} {item.files.find(isImage) === f && '· Cover'}</small></div>
+              <File size={18}/><div className="min-w-0 flex-1"><strong className="block truncate">{f.name}</strong><small>{fileSize(f.size)} {!item.cover && (item.coverId ? item.coverId===f.id : item.files.find(isImage)===f) && '· Display image'}</small></div>
               {i>0 && <button type="button" aria-label={'Move up '+f.name} onClick={() => {
                 const next = [...item.files]; next.splice(i,1);next.splice(i-1,0,f); change('files',next)
               }}><ArrowUp size={18}/></button>}

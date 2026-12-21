@@ -64,6 +64,35 @@ test('client folders are isolated and reports can only be removed by HSB',async(
   await assert.rejects(run(client,'addDocument',{clientId,file}))
 })
 
+test('display-only image is private in drafts, separate from project files and replaceable',async()=>{
+  const run=session()
+  const projectId=crypto.randomUUID()
+  const cover={id:crypto.randomUUID(),name:'display.webp',size:302}
+  const photo={id:crypto.randomUUID(),name:'photo.png',size:503}
+  const project={title:'Example',summary:'Description',category:'Bookkeeping',tools:'',approach:'',outcome:'',art:2,files:[file,photo],cover}
+  const save=version=>run(owner,'saveProject',{projectId,version,project,confirmed:true})
+  const target={projectId,fileId:cover.id}
+  await save(0)
+  await assert.rejects(run(null,'file',target))
+  assert.ok(await run(owner,'file',target))
+  project.published=true
+  await save(1)
+  const [published]=await run(null,'public')
+  assert.equal(published.cover.id,cover.id)
+  assert.equal(published.art,2)
+  assert.equal(published.files.length,2)
+  assert.ok(await run(null,'file',target))
+  project.cover={...cover,name:'demo.html'}
+  await assert.rejects(save(2))
+  project.cover=null
+  project.coverId=file.id
+  await assert.rejects(save(2))
+  project.coverId=photo.id
+  await save(2)
+  await assert.rejects(run(null,'file',target))
+  assert.equal((await run(null,'public'))[0].coverId,photo.id)
+})
+
 test('uploads require folder access and valid scoped paths',async()=>{
   const run=session()
   await run(owner,'invite',{email:client.email})
