@@ -2,11 +2,11 @@ import { Mail, ShieldCheck, Check } from 'lucide-react';
 
 export default function ContactForm() {
   return (
-    <section id="contact" className="py-24 bg-white">
-        <div className="container mx-auto px-6">
-          <div className="max-w-6xl mx-auto bg-slate-900 rounded-3xl shadow-xl overflow-hidden border border-slate-800">
+    <section className="py-24 bg-white">
+        <div className="container mx-auto px-3 sm:px-6">
+          <div id="contact" className="scroll-mt-5 md:scroll-mt-[clamp(16px,calc(50svh-398px),96px)] max-w-6xl mx-auto bg-slate-900 rounded-3xl shadow-xl overflow-hidden border border-slate-800">
             <div className="grid md:grid-cols-2">
-              <div className="p-8 md:p-14 flex flex-col justify-center relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800">
+              <div className="p-8 lg:p-10 xl:p-14 flex flex-col justify-center relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-sky-600 rounded-full blur-3xl opacity-10 -mr-32 -mt-32"></div>
                 
                 <div className="relative z-10">
@@ -61,11 +61,11 @@ export default function ContactForm() {
                 </div>
               </div>
 
-              <div className="bg-white flex items-center min-w-0">
+              <div className="order-first md:order-last bg-white flex items-center justify-center min-w-0 py-6 min-[380px]:px-3 sm:px-6 md:px-3 lg:px-8">
                 <iframe
                   title="Choose a consultation date and time with Abdul Haseeb"
-                  src="https://calendly.com/abdulhbwork/30min?embed_domain=hsb-accounting-website.vercel.app&embed_type=Inline&hide_landing_page_details=1&hide_event_type_details=1&hide_gdpr_banner=1&primary_color=0865cd"
-                  className="w-full border-0 h-[660px] md:h-full md:min-h-[680px]"
+                  src="https://calendly.com/abdulhbwork/30min?embed_domain=hsb-accounting-website.vercel.app&embed_type=Inline&hide_landing_page_details=1&hide_gdpr_banner=1&primary_color=0865cd"
+                  className="w-full max-w-lg border-0 h-[664px]"
                   loading="eager"
                 />
               </div>
