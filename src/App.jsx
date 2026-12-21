@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './utils/firebase'
+import { googleReturn } from './utils/googleSignIn'
 import Home from './pages/Home'
 import Navbar from './components/navbar/Navbar'
 import Footer from './components/footer/Footer'
@@ -20,7 +21,16 @@ export default function App() {
   const portfolio = page === 'portfolio'
   const legal = ['privacy','terms','cookies'].includes(page)
 
-  useEffect(() => onAuthStateChanged(auth, setUser), [])
+  useEffect(() => {
+    let active = true
+    const unsubscribe = onAuthStateChanged(auth, setUser)
+    googleReturn.then(result => {
+      if (!active || !result) return
+      if (result.error) setLogin(result.error)
+      else if (!dashboard) location.replace('/dashboard')
+    })
+    return () => { active = false; unsubscribe() }
+  }, [dashboard])
   useEffect(() => {
     const title = { portfolio:'Portfolio', dashboard:'Client portal', privacy:'Privacy Policy', terms:'Terms of Service', cookies:'Cookie Policy' }[page]
     if (title) document.title = title + ' | HSB Accounting & Advisory'
@@ -45,6 +55,6 @@ export default function App() {
     </main>
     {!dashboard && <Footer/>}
     {!page && <WhatsAppButton/>}
-    {login && <AuthModal isOpen onClose={() => setLogin(false)} onSuccess={() => location.assign('/dashboard')}/>}
+    {login && <AuthModal isOpen initialError={typeof login==='string' ? login : ''} onClose={() => setLogin(false)} onSuccess={() => location.assign('/dashboard')}/>}
   </>
 }

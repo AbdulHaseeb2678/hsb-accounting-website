@@ -3,10 +3,12 @@ import { categories, validateFile, ownerEmail } from '../shared/config.js'
 export function check(condition, message = 'Access denied.', status = 403) {
   if (!condition) throw Object.assign(new Error(message), { status })
 }
-export function viewer(claims) {
+export function viewer(claims, ownerUid) {
   const email = claims?.email?.toLowerCase()
   check(email && claims.email_verified === true, 'Verify your email first.')
-  const owner = email === ownerEmail && claims.firebase?.sign_in_provider === 'google.com'
+  const provider = claims.firebase?.sign_in_provider
+  const owner = Boolean(ownerUid && claims.sub === ownerUid && email === ownerEmail &&
+    (provider === 'google.com' || provider === 'password'))
   return { email, owner }
 }
 

@@ -6,7 +6,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), {
     name: 'workspace-api',
     configureServer(server) {
-      const env = loadEnv(mode,process.cwd(),'BLOB_')
+      const env = loadEnv(mode,process.cwd(),['BLOB_','HSB_OWNER_'])
+      if (env.HSB_OWNER_UID) process.env.HSB_OWNER_UID = env.HSB_OWNER_UID
       if (env.BLOB_READ_WRITE_TOKEN) process.env.BLOB_READ_WRITE_TOKEN = env.BLOB_READ_WRITE_TOKEN
       server.middlewares.use('/api/workspace',async (req,res) => {
         try {

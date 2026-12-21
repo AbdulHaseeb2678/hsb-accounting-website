@@ -10,11 +10,11 @@ Run `npm test`, `npm run lint` and `npm run build` before pushing to main. Use `
 
 ## Portfolio
 
-Open /dashboard and choose Continue with Google using the verified HSB account configured in shared/config.js. The server verifies Firebase ID tokens and enforces owner-only project changes. A password login alone never grants owner access.
+Open /dashboard with the verified HSB account using email and password or Google. The server verifies the Firebase ID token, matches its UID to the server-only HSB_OWNER_UID setting and checks the verified email and provider. If the UID is missing, nobody receives owner permissions. All other accounts see only the client dashboard.
 
 In Portfolio studio, choose New project. Set the title, category and summary. Add tools separated by commas, describe the work, and upload up to ten files of 25 MB each. Move files up to change the order. The first file opens by default and the first image provides the cover. Preview the files before publishing. Save a draft to keep a project private. Moving an existing public project to drafts removes its public listing.
 
-Public examples use fictional figures and disappear when at least one real project is published. Public visitors can download all files on a published project. Remove private data including hidden sheets, comments, metadata and embedded attachments before upload. HTML previews block scripts and external resources. Spreadsheet previews show cell values for up to 200 rows and 40 columns per sheet. Some file formats are download-only.
+Public examples use fictional figures and disappear when at least one real project is published. Public visitors can download all files on a published project. Remove private data including hidden sheets, comments, metadata and embedded attachments before upload. HTML previews block scripts and external resources. The workbook viewer shows stored values and formulas for up to 64 columns in 150-row pages. Charts and full formatting require the original file. Photos are grouped into a gallery and PDFs open in the page. Some file formats are download-only.
 
 ## Client folders
 

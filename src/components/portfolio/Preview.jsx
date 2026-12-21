@@ -1,33 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Download, FileText, Maximize2, Minimize2 } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Download, FileText, Maximize2, Minimize2, Images, FileSpreadsheet } from 'lucide-react'
 import { extension, isImage, fileSize } from '../../../shared/config'
 import { fetchFile, download } from '../../utils/api'
 
-function Sheet({ sheets }) {
-  const [index, setIndex] = useState(0)
-  const rows = sheets[index]?.data || []
-  if (!sheets.length) return <p className="p-8">No sheets found.</p>
-  return <div className="sheet">
-    <div className="sheet-tabs">{sheets.map((sheet, i) => <button key={i} aria-pressed={index===i} onClick={() => setIndex(i)}>{sheet.sheet || sheet.name || 'Sheet '+(i+1)}</button>)}</div>
-    <div className="sheet-scroll">
-      <table><tbody>{rows.slice(0,200).map((row,i) => <tr key={i}><th scope="row">{i+1}</th>{row.slice(0,40).map((cell,j) =>
-        <td key={j}>{cell instanceof Date ? cell.toISOString().slice(0,10) : String(cell ?? '')}</td>)}</tr>)}</tbody></table>
-    </div>
-    <p className="text-xs p-3 text-slate-500">Values only · Preview limited to 200 rows and 40 columns per sheet</p>
-  </div>
-}
+import Workbook from './Workbook'
+import Gallery from './Gallery'
+import './viewers.css'
+const PdfViewer = lazy(() => import('./PdfViewer'))
 
 async function prepare(file, blob) {
   const ext = extension(file.name)
-  if (ext === 'xlsx') {
-    const { default: read } = await import('read-excel-file/browser')
-    return { sheets: await read(blob) }
-  }
-  if (ext === 'csv' || ext === 'tsv') {
-    const { default: parser } = await import('papaparse')
-    const { data } = parser.parse(await blob.text(), { preview: 200, skipEmptyLines: true })
-    return { sheets: [{ sheet: file.name, data }] }
-  }
+  if (['xlsx','xls','ods','csv','tsv'].includes(ext)) return { workbook:true }
+  if (ext==='pdf') return {pdf:true}
   if (ext === 'html' || ext === 'htm') {
     const { default: purifier } = await import('dompurify')
     const clean = purifier.sanitize(await blob.text(), {
@@ -38,7 +22,7 @@ async function prepare(file, blob) {
     return { html: '<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'">' + clean }
   }
   if (ext === 'txt') return { text: await blob.slice(0,150000).text() }
-  const mime = isImage(file) ? 'image/'+(ext === 'jpg' ? 'jpeg' : ext) : ({pdf:'application/pdf',mp4:'video/mp4',webm:'video/webm'})[ext]
+  const mime = ({mp4:'video/mp4',webm:'video/webm'})[ext]
   if (!mime) return { message:'Download the original to open it in its native app.' }
   return { url: URL.createObjectURL(new Blob([blob], { type: mime })), mime }
 }
@@ -64,9 +48,9 @@ function Viewer({ item, file, privateView }) {
     </div>
     <div className="preview-pane">
       {state.message ? <p className="p-10 text-center">{state.message}</p> :
-        state.sheets ? <Sheet sheets={state.sheets}/> :
+        state.workbook ? <Workbook blob={state.blob} name={file.name}/> :
         state.html ? <><iframe title={file.name} sandbox="" referrerPolicy="no-referrer" srcDoc={state.html}/><small className="block p-3">Static HTML preview · Scripts and external assets are disabled.</small></> :
-        state.mime === 'application/pdf' ? <iframe title={file.name} src={state.url}/> :
+        state.pdf ? <Suspense fallback={<p className="p-10">Opening PDF…</p>}><PdfViewer blob={state.blob}/></Suspense> :
         state.mime?.startsWith('video') ? <video controls src={state.url}/> :
         state.url ? <img src={state.url} alt={file.name}/> :
         state.text !== undefined ? <pre className="p-6 overflow-auto whitespace-pre-wrap">{state.text}</pre> :
@@ -83,11 +67,15 @@ export default function Preview({ item, privateView }) {
     window.addEventListener('keydown',close)
     return () => window.removeEventListener('keydown',close)
   }, [])
-  const file = item.files[index] || item.files[0]
+  const photos = item.files.filter(isImage)
+  const tabs = item.files.filter(f=>!isImage(f) || f===photos[0])
+  const file = tabs[index] || tabs[0]
   if (!file) return null
   return <section className={'viewer ' + (expanded ? 'expanded' : '')}>
-    <div className="viewer-top"><div className="file-tabs">{item.files.map((f,i) => <button key={f.id} onClick={() => setIndex(i)} aria-pressed={file.id === f.id}><FileText size={15}/><span className="truncate">{f.name}</span></button>)}</div>
+    <div className="viewer-top"><div className="file-tabs">{tabs.map((f,i) => <button key={f.id} onClick={() => setIndex(i)} aria-pressed={file.id === f.id}>
+        {isImage(f)?<Images size={16}/>:['xls','xlsx','ods','csv','tsv'].includes(extension(f.name))?<FileSpreadsheet size={16}/>:<FileText size={16}/>}
+        <span className="truncate">{isImage(f) && photos.length>1?'Gallery ('+photos.length+')':f.name}</span></button>)}</div>
       <button className="p-2" onClick={() => setExpanded(!expanded)} aria-label={expanded?'Exit expanded view':'Expand preview'}>{expanded?<Minimize2 size={20}/>:<Maximize2 size={20}/>}</button></div>
-    <Viewer key={file.id} item={item} file={file} privateView={privateView}/>
+    {isImage(file) ? <Gallery item={item} privateView={privateView}/> : <Viewer key={file.id} item={item} file={file} privateView={privateView}/>}
   </section>
 }

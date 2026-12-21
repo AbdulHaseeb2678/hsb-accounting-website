@@ -76,7 +76,7 @@ function Editor({ initial, close, saved }) {
               <UploadCloud/><strong>Drop files or browse</strong><span>Excel, CSV, images, HTML, PDF, video and more</span><span>10 files · 25 MB each</span>
               <input type="file" className="sr-only" accept={accepted} multiple onChange={e => {add(e.target.files); e.target.value=''}}/>
             </label>
-            <p className="text-sm text-slate-500 mt-4">The first file opens first. The first image becomes the cover. Without an image, HSB creates a title cover.</p>
+            <p className="text-sm text-slate-500 mt-4">Move a file to the top to open it first. Your first image is the cover. Multiple images appear together in a gallery.</p>
             {item.files.map((f,i) => <div className="file-entry" key={f.id}>
               <File size={18}/><div className="min-w-0 flex-1"><strong className="block truncate">{f.name}</strong><small>{fileSize(f.size)} {item.files.find(isImage) === f && '· Cover'}</small></div>
               {i>0 && <button type="button" aria-label={'Move up '+f.name} onClick={() => {

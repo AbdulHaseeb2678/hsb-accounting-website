@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { get, put, del, head, issueSignedToken, presignUrl } from '@vercel/blob'
 import { handleUpload } from '@vercel/blob/client'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
@@ -21,7 +22,7 @@ async function identify(header) {
   }
   const now = Date.now()/1000
   check(claims.sub && claims.sub.length <= 128 && claims.iat <= now && claims.auth_time <= now)
-  return viewer(claims)
+  return viewer(claims, process.env.HSB_OWNER_UID)
 }
 
 export async function openStore(index = 'private/workspace-v1.json') {

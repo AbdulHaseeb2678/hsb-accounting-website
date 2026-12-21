@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Download, Trash2, UploadCloud } from 'lucide-react'
 import { sendEmailVerification } from 'firebase/auth'
 import { accepted, fileSize, ownerEmail } from '../../shared/config'
 import { api, upload, fetchFile, download } from '../utils/api'
-import Studio from '../components/portfolio/Studio'
+const Studio = lazy(() => import('../components/portfolio/Studio'))
 
 function Documents({ clients, owner, refresh }) {
   const [id,setId] = useState('')
@@ -57,7 +57,8 @@ function Documents({ clients, owner, refresh }) {
       {owner && !client.files.length && <button className="mt-8 text-red-700" onClick={() => {
         if(confirm('Remove access for '+client.email+'?')) run(async()=>{await api('removeClient',{clientId:client.id});refresh('Client removed.')})
       }}>Remove client access</button>}
-    </> : !owner && <div><h2 className="font-bold mb-3">Your folder hasn’t been set up yet.</h2>
+    </> : !owner && <div><h2 className="font-bold mb-3 text-2xl">Your documents and reports</h2>
+      <p className="mb-4 text-slate-600">Once HSB connects your account, you can share documents and view your reports here.</p>
       <a className="underline" href={'mailto:'+ownerEmail+'?subject=Client%20portal%20access'}>Request access from HSB</a></div>}
   </fieldset>
 }
@@ -65,13 +66,16 @@ function Documents({ clients, owner, refresh }) {
 export default function Dashboard({ user, logout }) {
   const [data,setData] = useState(null)
   const [message,setMessage] = useState('')
-  const [tab,setTab] = useState('studio')
+  const [tab,setTab] = useState(() => location.hash === '#clients' ? 'clients' : 'studio')
+  useEffect(() => {
+    document.title = (data?.owner ? 'Owner workspace' : 'Client dashboard') + ' | HSB Accounting & Advisory'
+  }, [data?.owner])
   function refresh(message) {
     api('dashboard').then(result => {setData(result);setMessage(message)}).catch(e => setMessage(e.message))
   }
   useEffect(() => { if(user.emailVerified) refresh('') }, [user])
   return <div className="portal"><div className="wrap py-12">
-    <p className="eyebrow">{data?.owner ? 'Owner workspace' : 'Client portal'}</p>
+    <p className="eyebrow">{!data ? 'Account' : data.owner ? 'Owner workspace' : 'Client dashboard'}</p>
     <div className="toolbar mt-3"><h1 className="text-xl font-bold break-all">{user.email}</h1><button className="secondary" onClick={logout}>Sign out</button></div>
     {message && <p className="notice mb-5" role="status">{message}</p>}
     {!user.emailVerified ? <section className="panel"><h2 className="font-bold text-xl">Verify your email to continue</h2>
@@ -80,7 +84,7 @@ export default function Dashboard({ user, logout }) {
         <button className="secondary" onClick={() => sendEmailVerification(user).then(()=>setMessage('Verification sent.')).catch(()=>setMessage('Please wait before requesting another link.'))}>Resend email</button></div></section>
       : !data ? message ? <button className="secondary" onClick={()=>refresh('')}>Retry</button> : <p>Loading workspace…</p>
       : <>
-        {!data.owner && user.email?.toLowerCase()===ownerEmail && <p className="notice mb-6">Sign out and choose Continue with Google to manage your portfolio.</p>}
+
         {data.owner && <div className="filters mb-9"><button aria-pressed={tab==='studio'} onClick={()=>setTab('studio')}>Portfolio studio</button><button aria-pressed={tab==='clients'} onClick={()=>{ if(!document.querySelector('.editor, .case') || confirm('Leave the project and discard unsaved edits?')) setTab('clients') }}>Client folders</button></div>}
         {data.owner && tab==='studio' ? <Studio projects={data.projects} refresh={refresh}/> : <Documents clients={data.clients} owner={data.owner} refresh={refresh}/>}
       </>}

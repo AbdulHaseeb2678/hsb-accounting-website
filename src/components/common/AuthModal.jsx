@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { sendPasswordResetEmail, sendEmailVerification, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
-import { auth, googleProvider } from '../../utils/firebase'; 
+import { sendPasswordResetEmail, sendEmailVerification, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { auth, sameOriginLogin } from '../../utils/firebase';
+import { startGoogle, googleError } from '../../utils/googleSignIn'
 
-export default function AuthModal({ isOpen, onClose, onSuccess }) {
+export default function AuthModal({ isOpen, onClose, onSuccess, initialError }) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError || '');
   const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;
@@ -17,15 +18,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
     onClose();
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (popup = false) => {
     setLoading(true);
     setError('');
     try {
-      await signInWithPopup(auth, googleProvider);
-      handleSuccess();
+      const account = await startGoogle(popup);
+      if (account?.user) handleSuccess();
     } catch (err) {
-      setError("Failed to sign in with Google. Please try again.");
-      console.error(err);
+      setError(googleError(err));
     }
     setLoading(false);
   };
@@ -74,13 +74,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg flex items-start gap-2">
+            <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg flex items-start gap-2">
                <span className="mt-0.5">⚠️</span> {error}
             </div>
           )}
 
           <button 
-            onClick={handleGoogleSignIn}
+            onClick={() => handleGoogleSignIn()}
             disabled={loading}
             className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 text-slate-700 font-medium py-3 px-4 rounded-xl hover:bg-slate-50 transition-all hover:shadow-md mb-6"
           >
@@ -93,6 +93,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
             Continue with Google
           </button>
 
+          {sameOriginLogin && <button type="button" disabled={loading} className="w-full -mt-3 mb-5 text-sm font-semibold text-sky-700 hover:underline" onClick={()=>handleGoogleSignIn(true)}>Open Google in a popup instead</button>}
           <div className="relative mb-6">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-slate-200"></div>

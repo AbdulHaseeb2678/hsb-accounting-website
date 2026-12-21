@@ -2,9 +2,10 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
+export const sameOriginLogin = location.hostname === 'hsb-accounting-website.vercel.app'
 const firebaseConfig = {
   apiKey: "AIzaSyAtrzxCdhUibXb4z3qgAGA2_vVEz7lGAQ0",
-  authDomain: "hsb-accounting-and-advisory.firebaseapp.com",
+  authDomain: sameOriginLogin ? location.hostname : "hsb-accounting-and-advisory.firebaseapp.com",
   projectId: "hsb-accounting-and-advisory",
   storageBucket: "hsb-accounting-and-advisory.firebasestorage.app",
   messagingSenderId: "1021904183924",

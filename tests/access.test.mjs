@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { workspace, viewer } from '../server/workspace.js'
 import { ownerEmail } from '../shared/config.js'
 
-const owner = viewer({email:ownerEmail,email_verified:true,firebase:{sign_in_provider:'google.com'}})
+const claims = {sub:'owner-id',email:ownerEmail,email_verified:true,firebase:{sign_in_provider:'google.com'}}
+const owner = viewer(claims,'owner-id')
 const client = viewer({email:'client@example.com',email_verified:true})
 const stranger = viewer({email:'other@example.com',email_verified:true})
 const file = {id:crypto.randomUUID(),name:'example.csv',size:100}
@@ -12,11 +13,17 @@ function session(){
   return (user,action,args={})=>workspace(db,user,{action,...args})
 }
 
-test('only verified Google owner manages projects',async()=>{
-  assert.throws(()=>viewer({email:ownerEmail,email_verified:false}))
-  const emailLogin = viewer({email:ownerEmail,email_verified:true,firebase:{sign_in_provider:'password'}})
-  assert.equal(emailLogin.owner,false)
-  for(const actor of [null,client,emailLogin]) await assert.rejects(session()(actor,'saveProject'))
+test('verified owner can use Google or password, account identity is pinned on the server',async()=>{
+  assert.throws(()=>viewer({...claims,email_verified:false},'owner-id'))
+  const emailLogin = viewer({...claims,firebase:{sign_in_provider:'password'}},'owner-id')
+  assert.equal(emailLogin.owner,true)
+  assert.equal(owner.owner,true)
+  for(const actor of [null,client,viewer(claims),viewer(claims,'another-id'),
+    viewer({...claims,email:'someone@example.com'},'owner-id'),
+    viewer({...claims,firebase:{sign_in_provider:'phone'}},'owner-id')]) {
+    await assert.rejects(session()(actor,'invite',{email:'new@example.com'}))
+    if (actor) assert.deepEqual((await session()(actor,'dashboard')).projects,[])
+  }
 })
 
 test('project publication, stale edits and draft access',async()=>{

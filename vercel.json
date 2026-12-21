@@ -1,13 +1,16 @@
 {
   "rewrites": [
+    { "source": "/__/auth/:path*", "destination": "https://hsb-accounting-and-advisory.firebaseapp.com/__/auth/:path*" },
+    { "source": "/__/firebase/init.json", "destination": "https://hsb-accounting-and-advisory.firebaseapp.com/__/firebase/init.json" },
     { "source": "/portfolio/:path*", "destination": "/index.html" },
     { "source": "/:page(dashboard|privacy|terms|cookies)", "destination": "/index.html" }
   ],
   "headers": [
+    { "source": "/__/auth/:path*", "headers": [{ "key": "Cache-Control", "value": "private, no-store" }] },
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "X-Frame-Options", "value": "DENY" }
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
     ] },
     { "source": "/dashboard", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
