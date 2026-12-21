@@ -1,16 +1,25 @@
-# React + Vite
+# HSB Accounting & Advisory
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, Vite and Tailwind with Firebase Authentication and a Vercel function backed by private Blob storage.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Node 24 and run `npm ci`, then `npm run dev`. Use a private development store and keep its `BLOB_READ_WRITE_TOKEN` in `.env.local`. A Vercel project may connect several environments to the same store. Check the connection before writing test data. The Vite development server routes requests to the same function as production. The static preview server does not serve that API.
 
-## React Compiler
+Run `npm test`, `npm run lint` and `npm run build` before pushing to main. Use `npm run images` to regenerate the WebP images after updating the PNG sources.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Portfolio
 
-## Expanding the ESLint configuration
+Open /dashboard and choose Continue with Google using the verified HSB account configured in shared/config.js. The server verifies Firebase ID tokens and enforces owner-only project changes. A password login alone never grants owner access.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+In Portfolio studio, choose New project. Set the title, category and summary. Add tools separated by commas, describe the work, and upload up to ten files of 25 MB each. Move files up to change the order. The first file opens by default and the first image provides the cover. Preview the files before publishing. Save a draft to keep a project private. Moving an existing public project to drafts removes its public listing.
+
+Public examples use fictional figures and disappear when at least one real project is published. Public visitors can download all files on a published project. Remove private data including hidden sheets, comments, metadata and embedded attachments before upload. HTML previews block scripts and external resources. Spreadsheet previews show cell values for up to 200 rows and 40 columns per sheet. Some file formats are download-only.
+
+## Client folders
+
+Add a client email under Client folders. Share /dashboard with the client separately. The client must verify that email. HSB can share reports and review client uploads. Files are kept separately from portfolio projects. Remove files before removing access to a client folder.
+
+## Storage
+
+The private workspace index uses conditional writes. Concurrent changes may require refreshing the page. The function issues scoped upload tokens and two-minute download links. A previously issued link may remain usable until expiry, and downloaded copies cannot be revoked. Interrupted uploads can leave unreferenced private files. Monitor storage usage and review retention requirements before collecting sensitive records. Never commit private files or storage credentials.

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Mail, ShieldCheck, Check } from 'lucide-react';
 
 export default function ContactForm() {
+  const [open, setOpen] = useState(false)
   return (
     <section id="contact" className="py-24 bg-white">
         <div className="container mx-auto px-6">
@@ -48,7 +49,7 @@ export default function ContactForm() {
 
                   <div className="pt-8 border-t border-slate-800">
                     <div className="flex flex-col sm:flex-row gap-6 mb-6">
-                      <a href="mailto:contact@hsbaccounting.com" className="flex items-center gap-3 text-white hover:text-sky-400 transition-colors group">
+                      <a href="mailto:abdulhbwork@gmail.com" className="flex items-center gap-3 text-white hover:text-sky-400 transition-colors group">
                         <Mail size={20} className="text-sky-500 group-hover:animate-bounce" />
                         <span>abdulhbwork@gmail.com</span>
                       </a>
@@ -62,17 +63,22 @@ export default function ContactForm() {
                 </div>
               </div>
 
-              <div className="p-4 md:p-8 bg-white h-[650px] md:h-auto flex flex-col justify-center">
+              <div className="p-4 md:p-8 bg-white min-h-[380px] md:min-h-[520px] flex flex-col justify-center">
                 <div className="w-full h-full max-h-[600px] flex flex-col">
                   <div className="flex-grow w-full relative">
-                    <iframe
-                      src="https://calendly.com/abdulhbwork/30min?hide_landing_page_details=1&hide_gdpr_banner=1"
+                    {!open ? <div className="h-full grid place-content-center px-6 text-center bg-sky-50 rounded-2xl">
+                      <h3 className="text-2xl font-bold">Find a time to talk</h3>
+                      <p className="my-5 text-slate-600">Choose a 30-minute slot with Abdul Haseeb. The calendar opens here using Calendly.</p>
+                      <button className="primary mx-auto" onClick={() => setOpen(true)}>Open calendar</button>
+                      <a className="mt-5 text-sm underline" href="https://calendly.com/abdulhbwork/30min" target="_blank" rel="noreferrer">Open in a new tab</a>
+                    </div> : <iframe
+                      src="https://calendly.com/abdulhbwork/30min?hide_landing_page_details=1"
                       width="100%"
                       height="100%"
                       frameBorder="0"
                       title="Select a Date & Time - Calendly"
                       style={{ minHeight: '500px' }}
-                    ></iframe>
+                    ></iframe>}
                   </div>
                 </div>
               </div>

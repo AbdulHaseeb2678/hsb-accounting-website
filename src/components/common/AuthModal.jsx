@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { sendPasswordResetEmail, sendEmailVerification, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { auth, googleProvider } from '../../utils/firebase'; 
 
 export default function AuthModal({ isOpen, onClose, onSuccess }) {
@@ -36,7 +36,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
     setError('');
     try {
       if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const account = await createUserWithEmailAndPassword(auth, email, password);
+        await sendEmailVerification(account.user);
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
@@ -53,10 +54,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div role="dialog" aria-modal="true" aria-label="Sign in" onKeyDown={e => { if (e.key === "Escape") onClose() }} className="fixed inset-0 overflow-auto z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden relative animate-fade-in-up">
         <button 
-          onClick={onClose} 
+          aria-label="Close sign-in" onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors"
         >
           <X size={24} />
@@ -103,8 +104,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
 
           <form onSubmit={handleEmailAuth} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-              <input 
+              <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="auth-email">Email Address</label>
+              <input id="auth-email" autoComplete="email" autoFocus
                 type="email" 
                 required
                 value={email}
@@ -114,8 +115,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-              <input 
+              <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="auth-password">Password</label>
+              <input id="auth-password" autoComplete={isSignUp ? "new-password" : "current-password"}
                 type="password" 
                 required
                 value={password}
@@ -134,6 +135,11 @@ export default function AuthModal({ isOpen, onClose, onSuccess }) {
               {loading ? "Processing..." : (isSignUp ? "Create Account" : "Sign In")}
             </button>
           </form>
+          {!isSignUp && <button className="text-sky-700 text-sm mt-4" onClick={async () => {
+            if (!email) return setError("Enter your email address first.")
+            try { await sendPasswordResetEmail(auth, email); setError("Check your inbox for a password reset link.") }
+            catch { setError("Could not request a reset. Check your email address and try again.") }
+          }}>Forgot password?</button>}
         </div>
 
         <div className="bg-slate-50 p-4 text-center text-sm border-t border-slate-100">

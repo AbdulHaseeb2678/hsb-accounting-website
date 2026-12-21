@@ -1,151 +1,23 @@
-import React, { useState } from 'react';
-import { ShieldCheck, LogIn, Menu, X } from 'lucide-react';
+import { useState } from 'react'
+import { ArrowUpRight, Menu, X, LogOut } from 'lucide-react'
 
-export default function Navbar({ isScrolled, scrollToSection, displayLogo, onLoginClick, user, currentView, onViewChange }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [imgError, setImgError] = useState(false);
-
-  const handleNavClick = (sectionId) => {
-    if (currentView === 'dashboard') {
-      onViewChange('landing');
-      setTimeout(() => scrollToSection(sectionId), 100);
-    } else {
-      scrollToSection(sectionId);
-    }
-  };
-
-  return (
-    <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled || currentView === 'dashboard' ? 'bg-white shadow-md py-2' : 'bg-transparent py-4'}`}>
-      <div className="container mx-auto px-6 flex justify-between items-center">
-        <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleNavClick('hero')}>
-          <div className="flex items-center gap-3">
-             <div className="relative flex items-center justify-center h-16 w-auto"> 
-                {!imgError ? (
-                   <img 
-                     src={displayLogo}
-                     alt="HSB Logo" 
-                     className="h-full w-auto object-contain"
-                     onError={() => setImgError(true)}
-                   />
-                ) : (
-                   <ShieldCheck className={`h-12 w-12 ${isScrolled || currentView === 'dashboard' ? 'text-sky-600' : 'text-sky-500'}`} />
-                )}
-             </div>
-
-             <div className="flex flex-col">
-                <span className={`text-2xl font-bold leading-none ${isScrolled || currentView === 'dashboard' ? 'text-slate-800' : 'text-slate-900'}`}>HSB</span>
-                <span className={`text-[0.65rem] font-medium tracking-wider uppercase ${isScrolled || currentView === 'dashboard' ? 'text-slate-600' : 'text-slate-700'}`}>Accounting & Advisory</span>
-             </div>
-          </div>
+export default function Navbar({ user, page, login, logout }) {
+  const [open, setOpen] = useState(false)
+  const links = [['Services','/#services'],['Portfolio','/portfolio'],['About','/#about'],['Why Us','/#why-us'],['FAQ','/#faq']]
+  return <header className="site-header">
+    <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
+    <nav className="wrap nav" aria-label="Main" onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}>
+      <a href="/" className="brand"><img src="/logo.webp" width="66" height="66" alt=""/>
+        <span>HSB<small>Accounting & Advisory</small></span></a>
+      <button type="button" className="menu-btn" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">{open ? <X/> : <Menu/>}</button>
+      <div className={'nav-links ' + (open ? 'open' : '')} onClick={() => setOpen(false)}>
+        {links.map(([label, href]) => <a key={href} aria-current={href === '/' + page ? 'page' : undefined} href={href}>{label}</a>)}
+        <div className="nav-actions">
+          {user ? <><a href="/dashboard">Dashboard</a><button onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={18}/></button></> :
+            <button onClick={login}>Sign in</button>}
+          <a className="primary" href="/#contact">Book a call <ArrowUpRight size={17}/></a>
         </div>
-
-        <div className="hidden md:flex items-center gap-6">
-          {['Services', 'About', 'Why Us', 'FAQ'].map((item) => (
-            <button 
-              key={item}
-              onClick={() => handleNavClick(item.toLowerCase().replace(' ', '-'))}
-              className={`text-sm font-medium hover:text-sky-600 transition-colors ${isScrolled || currentView === 'dashboard' ? 'text-slate-600' : 'text-slate-700'}`}
-            >
-              {item}
-            </button>
-          ))}
-          
-          <div className="flex items-center gap-4">
-            {user && (
-              <div className="flex items-center gap-4">
-                 <button 
-                   onClick={() => onViewChange(currentView === 'dashboard' ? 'landing' : 'dashboard')}
-                   className="px-4 py-2 text-sm font-semibold text-sky-700 bg-sky-50 rounded-lg hover:bg-sky-100 transition-colors"
-                 >
-                   {currentView === 'dashboard' ? 'Home' : 'Dashboard'}
-                 </button>
-
-                 <div className="flex items-center gap-4 border-l border-slate-200 pl-4">
-                    <div className="flex items-center gap-2">
-                      {user.photoURL ? (
-                        <img src={user.photoURL} alt={user.displayName} className="w-8 h-8 rounded-full border border-slate-200" />
-                      ) : (
-                        <div className="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center text-sky-700 font-bold text-xs">
-                          {user.email ? user.email[0].toUpperCase() : 'U'}
-                        </div>
-                      )}
-                      <span className={`text-sm font-medium hidden lg:block ${isScrolled || currentView === 'dashboard' ? 'text-slate-700' : 'text-slate-800'}`}>
-                        {user.displayName?.split(' ')[0] || 'Account'}
-                      </span>
-                    </div>
-                 </div>
-              </div>
-            
-            )}
-
-            <button 
-              onClick={() => handleNavClick('contact')}
-              className="bg-sky-600 hover:bg-sky-700 text-white px-6 py-2.5 rounded-full font-medium transition-all transform hover:scale-105 shadow-lg shadow-sky-200 hover:shadow-sky-300"
-            >
-              Book a Call
-            </button>
-          </div>
-        </div>
-
-        <button 
-          className="md:hidden text-slate-700"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
       </div>
-
-      {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full bg-white shadow-xl border-t border-gray-100 py-4 px-6 flex flex-col space-y-4">
-          {user && (
-            <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-               <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-700 font-bold">
-                 {user.email ? user.email[0].toUpperCase() : 'U'}
-               </div>
-               <div className="flex flex-col">
-                 <span className="font-bold text-slate-900">{user.email}</span>
-               </div>
-            </div>
-          )}
-
-          {['Services', 'About', 'Why Us', 'FAQ'].map((item) => (
-            <button 
-              key={item}
-              onClick={() => {
-                handleNavClick(item.toLowerCase().replace(' ', '-'));
-                setIsMobileMenuOpen(false);
-              }}
-              className="text-left text-slate-600 font-medium py-2 border-b border-gray-50"
-            >
-              {item}
-            </button>
-          ))}
-
-          
-
-          {user && (
-             <button 
-                onClick={() => {
-                  onViewChange(currentView === 'dashboard' ? 'landing' : 'dashboard');
-                  setIsMobileMenuOpen(false);
-                }}
-                className="text-left text-sky-700 font-bold py-2"
-             >
-                {currentView === 'dashboard' ? 'Go to Home' : 'Go to Dashboard'}
-             </button>
-          )}
-
-          <button 
-            onClick={() => {
-              handleNavClick('contact');
-              setIsMobileMenuOpen(false);
-            }}
-            className="bg-sky-600 text-white py-3 rounded-lg font-bold text-center mt-2"
-          >
-            Book a Consultation
-          </button>
-        </div>
-      )}
     </nav>
-  );
+  </header>
 }

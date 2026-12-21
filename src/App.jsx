@@ -1,105 +1,50 @@
-import React, { useState, useEffect } from 'react';
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from './utils/firebase';
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
+import { auth } from './utils/firebase'
+import Home from './pages/Home'
+import Navbar from './components/navbar/Navbar'
+import Footer from './components/footer/Footer'
+import WhatsAppButton from './components/common/WhatsAppButton'
+import AuthModal from './components/common/AuthModal'
+import Legal from './pages/Legal'
 
-// Import Layouts and Pages
-import MainLayout from './layouts/MainLayout';
-import Home from './pages/Home';
-import Dashboard from './pages/Dashboard';
-
-// Import Components
-import AuthModal from './components/common/AuthModal';
-
-// Import Hooks
-import useTransparentImage from './hooks/useTransparentImage';
+const Portfolio = lazy(() => import('./pages/Portfolio'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const scrollToSection = section => { location.hash = section }
 
 export default function App() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [user, setUser] = useState(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [currentView, setCurrentView] = useState('landing');
-   
-  // FILE PATHS (Ensure these files exist in your public folder)
-  const originalLogoPath = "/logo.png";
-  const faviconPath = "/favicon.png";
-  const profilePhotoPath = "/profile.png";
+  const [user, setUser] = useState(undefined)
+  const [login, setLogin] = useState(false)
+  const [, page = '', project] = location.pathname.split('/')
+  const dashboard = page === 'dashboard'
+  const portfolio = page === 'portfolio'
+  const legal = ['privacy','terms','cookies'].includes(page)
 
-  const transparentLogo = useTransparentImage(originalLogoPath);
-  const displayLogo = transparentLogo || originalLogoPath;
-
+  useEffect(() => onAuthStateChanged(auth, setUser), [])
   useEffect(() => {
-    // Scroll Handler
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    const title = { portfolio:'Portfolio', dashboard:'Client portal', privacy:'Privacy Policy', terms:'Terms of Service', cookies:'Cookie Policy' }[page]
+    if (title) document.title = title + ' | HSB Accounting & Advisory'
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [page])
 
-    // Favicon Logic
-    const updateFavicon = () => {
-      let link = document.querySelector("link[rel~='icon']");
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
-      }
-      link.href = `${faviconPath}?v=${new Date().getTime()}`;
-      link.type = "image/png"; 
-    };
-    updateFavicon();
-    document.title = "HSB Accounting & Advisory";
-
-    // Firebase Auth Listener
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        // Optional: Auto-redirect logic could go here
-        // setCurrentView('dashboard'); 
-      } else {
-        setCurrentView('landing');
-      }
-    });
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      unsubscribe();
-    };
-  }, [faviconPath]);
-
-  const scrollToSection = (id) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      setCurrentView('landing');
-    } catch (error) {
-      console.error("Error signing out:", error);
-    }
-  };
-
-  return (
-    <MainLayout
-      isScrolled={isScrolled}
-      scrollToSection={scrollToSection}
-      displayLogo={displayLogo}
-      onLoginClick={() => setIsAuthModalOpen(true)}
-      user={user}
-      currentView={currentView}
-      onViewChange={setCurrentView}
-    >
-      <AuthModal 
-        isOpen={isAuthModalOpen} 
-        onClose={() => setIsAuthModalOpen(false)} 
-        onSuccess={() => setCurrentView('dashboard')}
-      />
-
-      {currentView === 'landing' ? (
-        <Home scrollToSection={scrollToSection} profilePhotoPath={profilePhotoPath} />
-      ) : (
-        <Dashboard user={user} onLogout={handleLogout} />
-      )}
-    </MainLayout>
-  );
+  const logout = async () => {
+    await signOut(auth)
+    location.assign('/')
+  }
+  return <>
+    <Navbar user={user} page={page} login={() => setLogin(true)} logout={logout}/>
+    <main id="main">
+      <Suspense fallback={<div className="wrap py-24" role="status">Loading…</div>}>
+        {portfolio ? <Portfolio projectId={project}/> : dashboard ?
+          user === undefined ? <p className="wrap py-24">Checking your account…</p> : user ?
+            <Dashboard key={user.uid} user={user} logout={logout}/> :
+            <section className="wrap py-32 text-center"><h1 className="headline">Client portal</h1>
+              <button className="primary mt-6" onClick={() => setLogin(true)}>Sign in to continue</button></section>
+          : legal ? <Legal page={page}/> : <Home scrollToSection={scrollToSection} profilePhotoPath="/profile.webp"/>}
+      </Suspense>
+    </main>
+    {!dashboard && <Footer/>}
+    {!page && <WhatsAppButton/>}
+    {login && <AuthModal isOpen onClose={() => setLogin(false)} onSuccess={() => location.assign('/dashboard')}/>}
+  </>
 }

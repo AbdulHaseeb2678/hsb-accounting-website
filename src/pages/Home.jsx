@@ -18,7 +18,7 @@ const FAQItem = ({ question, answer }) => {
   return (
     <div className="border-b border-slate-100 last:border-0">
       <button 
-        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
         className="w-full py-4 flex justify-between items-center text-left focus:outline-none group"
       >
         <span className={`font-semibold ${isOpen ? 'text-sky-600' : 'text-slate-800'} group-hover:text-sky-600 transition-colors`}>
@@ -33,10 +33,10 @@ const FAQItem = ({ question, answer }) => {
   );
 };
 
-const IndustryCard = ({ icon: Icon, title, description }) => (
+const IndustryCard = ({ icon, title, description }) => (
   <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all group hover:-translate-y-1">
     <div className="w-12 h-12 bg-sky-50 rounded-lg flex items-center justify-center mb-4 group-hover:bg-sky-600 transition-colors">
-      <Icon className="text-sky-600 group-hover:text-white transition-colors" size={24} />
+      {React.createElement(icon, {className:"text-sky-600 group-hover:text-white transition-colors", size:24})}
     </div>
     <h3 className="font-bold text-slate-900 mb-2">{title}</h3>
     <p className="text-slate-500 text-sm leading-relaxed">{description}</p>
@@ -48,7 +48,7 @@ const ProfileImage = ({ src }) => {
   return (
     <div className="w-64 h-64 bg-slate-100 rounded-full flex items-center justify-center border-8 border-slate-50 shadow-xl relative overflow-hidden">
       {!imgError ? (
-        <img src={src} alt="Abdul Haseeb" className="w-full h-full object-cover" onError={() => setImgError(true)} />
+        <img loading="lazy" width="256" height="256" src={src} alt="Abdul Haseeb" className="w-full h-full object-cover" onError={() => setImgError(true)} />
       ) : (
         <UserCheck size={80} className="text-slate-300" />
       )}
@@ -112,7 +112,7 @@ export default function Home({ scrollToSection, profilePhotoPath }) {
       </section>
 
       {/* Founder Section */}
-      <section className="py-24 bg-white overflow-hidden">
+      <section id="about" className="py-24 bg-white overflow-hidden">
         <div className="container mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center gap-12 max-w-5xl mx-auto">
             <div className="w-full md:w-1/3 flex justify-center">
@@ -250,7 +250,7 @@ export default function Home({ scrollToSection, profilePhotoPath }) {
             />
             <FAQItem 
               question="How do I share my documents with you?"
-              answer="We use secure, encrypted client portals for all document sharing. You can simply upload receipts and statements from your phone or computer. We prioritize data security above all else."
+              answer="Ask HSB to enable your email for the client portal. Sign in with that address to upload statements and receipts, or download reports shared with you."
             />
             <FAQItem 
               question="What is the difference between bookkeeping and advisory?"
