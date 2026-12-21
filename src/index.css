@@ -76,9 +76,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .art-0{background:linear-gradient(130deg,#e3efff,#9bc5f6)}
 .art-1{background:linear-gradient(130deg,#e4f6f0,#94d2c4)}
 .art-2{background:linear-gradient(130deg,#efeaff,#c2b9f3)}
-.cover .display-image{display:block;width:80%;aspect-ratio:496/306;max-height:80%;margin-top:5%;border-radius:clamp(7px,1vw,15px);overflow:hidden;background:white;box-shadow:0 12px 24px #0a294226;transition:transform .3s}
-.display-image img{width:100%;height:100%;object-fit:contain}
-.project:hover .display-image{transform:translateY(-2px) scale(1.025)}
+.cover .display-image{position:absolute;inset:max(54px,10%) 10% 10%;display:flex;align-items:center;justify-content:center}
+.display-image img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:clamp(7px,1vw,15px);box-shadow:0 12px 24px #0a294226;transition:transform .3s}
+.project:hover .display-image img{transform:translateY(-2px) scale(1.025)}
 .cover-picker .cover{border-radius:13px}
 .cover-picker .swatches{display:flex;align-items:center;gap:10px;margin:16px 0}
 .swatches button{border:2px solid white;width:29px;height:29px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
